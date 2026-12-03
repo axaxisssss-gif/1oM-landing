@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Become a Partner — 1%oM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#141414; --white:#fffef2; --charcoal:#1d1d1e; --charcoal-2:#232324;
+  --graphite:#343436; --cream:#f2efe6; --smoke:#9aa19a; --smoke-2:#8b8b84;
+  --font-sans:'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif:'DM Serif Display', ui-serif, Georgia, serif;
+  --ease:cubic-bezier(0.625, 0.05, 0, 1);
+  --max:1200px; --radius-card:16px; --radius-full:9999px;
+  --shadow-cream:rgba(0,0,0,0.4) 0px 6px 24px 0px;
+}
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0; background:var(--black); color:var(--white);
+  font-family:var(--font-sans); font-weight:400; font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden; min-height:100vh;
+  display:flex; flex-direction:column;
+}
+a{ color:inherit; text-decoration:none; }
+img{ display:block; max-width:100%; }
+:focus-visible{ outline:1px solid var(--white); outline-offset:3px; }
+.wrap{ max-width:var(--max); margin:0 auto; padding:0 40px; width:100%; }
+.serif{ font-family:var(--font-serif); font-style:italic; font-weight:400; }
+.label{ font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.18em; color:var(--smoke); }
+
+.btn-cream{
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--cream); color:var(--black); font-size:16px; font-weight:500;
+  border:none; border-radius:var(--radius-full); padding:16px 30px; cursor:pointer;
+  box-shadow:var(--shadow-cream); transition:opacity .25s var(--ease), transform .25s var(--ease);
+  font-family:var(--font-sans);
+}
+.btn-cream:hover{ opacity:.88; transform:translateY(-1px); }
+.btn-cream:disabled{ opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-ghost{
+  display:inline-flex; align-items:center; justify-content:center;
+  background:transparent; color:var(--white); border:1px solid rgba(255,255,255,.55);
+  font-size:15px; font-weight:500; border-radius:var(--radius-full); padding:13px 24px; cursor:pointer;
+  font-family:var(--font-sans); transition:border-color .25s var(--ease), background .25s var(--ease);
+}
+.btn-ghost:hover{ border-color:var(--white); background:rgba(255,255,255,.04); }
+
+/* header — same look as the main page: centered wordmark, blurred bar */
+header{
+  position:sticky; top:0; z-index:30;
+  background:rgba(20,20,20,.65); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding-top:env(safe-area-inset-top, 0px);
+}
+.nav-row{ position:relative; display:flex; align-items:center; justify-content:center; padding:24px 0; }
+.wordmark{ display:inline-flex; align-items:center; }
+.wordmark img{ width:84px; height:auto; }
+.back-link{ position:absolute; left:40px; top:50%; transform:translateY(-50%);
+  font-size:15px; color:var(--smoke); display:inline-flex; align-items:center; gap:8px; transition:color .25s var(--ease); }
+.back-link:hover{ color:var(--white); }
+@media (max-width:760px){
+  .nav-row{ padding:20px 0; }
+  .back-link{ font-size:14px; left:22px; }
+}
+
+/* main */
+main{ flex:1 0 auto; padding:92px 0 120px; }
+.intro{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; margin-bottom:48px; opacity:0; transform:translateY(24px); animation:up .9s var(--ease) .1s forwards; }
+@keyframes up{ to{ opacity:1; transform:translateY(0);} }
+.intro h1{ margin:0; font-family:var(--font-sans); font-weight:500; font-size:clamp(2.4rem,5vw,3.6rem); letter-spacing:-0.03em; line-height:1.05; }
+.intro .lead{ margin:0; font-family:var(--font-serif); font-style:italic; font-size:clamp(1.3rem,2.4vw,1.85rem); }
+.intro .desc{ margin:8px 0 0; max-width:48ch; color:var(--smoke); font-weight:300; line-height:1.7; font-size:clamp(15px,1.5vw,17px); }
+
+.form-card{
+  max-width:680px; margin:0 auto; background:var(--charcoal); border:1px solid var(--graphite);
+  border-radius:20px; padding:44px 40px; opacity:0; transform:translateY(24px); animation:up .9s var(--ease) .22s forwards;
+}
+.field{ margin-bottom:24px; }
+.field label{ display:block; font-size:14px; font-weight:500; margin-bottom:9px; }
+.field label .opt{ color:var(--smoke); font-weight:400; }
+.field .hint{ font-size:13px; color:var(--smoke-2); margin-top:8px; }
+.input, .textarea{
+  width:100%; background:var(--charcoal-2); border:1.5px solid var(--graphite); border-radius:12px;
+  padding:15px 16px; color:var(--white); font-family:var(--font-sans); font-size:16px; line-height:1.5;
+  transition:border-color .2s var(--ease);
+}
+.input::placeholder, .textarea::placeholder{ color:var(--smoke-2); }
+.input:focus, .textarea:focus{ outline:none; border-color:var(--white); }
+.textarea{ resize:vertical; min-height:150px; }
+
+/* custom file button */
+.file-zone{
+  border:1.5px dashed var(--graphite); border-radius:12px; padding:28px 20px;
+  display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;
+  transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+.file-zone.has-file{ border-color:var(--smoke); background:var(--charcoal-2); }
+.file-name{ font-size:14px; color:var(--smoke); }
+.file-name.chosen{ color:var(--white); }
+.file-hint{ font-size:13px; color:var(--smoke-2); }
+input[type=file]{ display:none; }
+
+.form-actions{ margin-top:32px; }
+.form-actions .btn-cream{ width:100%; }
+
+/* thank you */
+.thanks{ display:none; text-align:center; padding:20px 0; }
+.thanks.show{ display:block; animation:up .5s var(--ease); }
+.thanks .check{ width:66px; height:66px; border-radius:50%; background:var(--cream); color:var(--black); display:flex; align-items:center; justify-content:center; margin:0 auto 24px; }
+.thanks .check svg{ width:32px; height:32px; stroke:var(--black); stroke-width:2.5; fill:none; }
+.thanks h2{ margin:0 0 14px; font-family:var(--font-sans); font-weight:500; font-size:1.9rem; letter-spacing:-0.02em; }
+.thanks p{ margin:0 0 28px; color:var(--smoke); font-weight:300; line-height:1.7; }
+
+/* footer — same as the main page: centered logo, round SNS icons, copyright */
+footer{ flex-shrink:0; padding:60px 0; border-top:1px solid var(--graphite); }
+.footer-col{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:22px; }
+.footer-logo{ width:76px; height:auto; }
+.footer-social{ display:flex; gap:22px; align-items:center; justify-content:center; }
+.footer-social a{ display:inline-flex; opacity:.72; transition:opacity .25s var(--ease); }
+.footer-social a:hover{ opacity:1; }
+.footer-social img{ width:32px; height:32px; object-fit:contain; }
+.footer-col .copy{ font-size:13px; color:var(--smoke-2); letter-spacing:.01em; }
+
+@media (max-width:760px){
+  br.brk{ display:none; }
+  .wrap{ padding:0 22px; }
+  main{ padding:64px 0 90px; }
+  .form-card{ padding:32px 24px; }
+  footer{ padding:48px 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-row">
+    <a href="index.html" class="wordmark" aria-label="1%oM"><img src="assets/logo1om.svg" alt="1%oM"></a>
+    <a href="index.html" class="back-link"><span aria-hidden="true">&larr;</span> Back to home</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="intro" id="intro">
+      <span class="label">Partner with 1%oM</span>
+      <h1>Become a <span class="serif">Partner</span></h1>
+      <p class="lead">Do we share the same vision?</p>
+      <p class="desc">Join a community of brands and wellness experts <br class="brk">who believe in beauty, wellness, and balance.</p>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <form id="partnerForm" novalidate>
+        <div class="field">
+          <label for="company">Company name</label>
+          <input type="text" id="company" class="input" placeholder="Your brand or company" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" class="input" placeholder="you@company.com" required>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" class="textarea" placeholder="Tell us about your brand, products, or classes." required></textarea>
+        </div>
+        <div class="field">
+          <label>Attachment <span class="opt">(optional)</span></label>
+          <div class="file-zone" id="fileZone">
+            <button type="button" class="btn-ghost" id="fileBtn">Choose file</button>
+            <span class="file-name" id="fileName">No file chosen</span>
+            <span class="file-hint">Brand deck, product sheet, or portfolio · PDF, JPG, PNG up to 20MB</span>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-cream" id="submitBtn">Submit</button>
+        </div>
+      </form>
+
+      <div class="thanks" id="thanks">
+        <div class="check"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <h2>Thank you for reaching out.</h2>
+        <p>Our team will review your submission<br>and get back to you by email.</p>
+        <a href="index.html" class="btn-cream">Back to home</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-col">
+    <img class="footer-logo" src="assets/logo1om.svg" alt="1%oM">
+    <nav class="footer-social">
+      <a href="https://www.instagram.com/1percentofmiracle/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/Instagram.png" alt="Instagram"></a>
+      <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok"><img src="assets/TikTok.png" alt="TikTok"></a>
+      <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/Facebook.png" alt="Facebook"></a>
+    </nav>
+    <div class="copy">© 2026 1percentofmiracle, Inc. · Los Angeles, CA</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var fileBtn=document.getElementById('fileBtn');
+  var fileInput=document.getElementById('fileInput');
+  var fileName=document.getElementById('fileName');
+  var fileZone=document.getElementById('fileZone');
+  fileBtn.addEventListener('click', function(){ fileInput.click(); });
+  fileInput.addEventListener('change', function(){
+    if(fileInput.files && fileInput.files.length){
+      fileName.textContent=fileInput.files[0].name;
+      fileName.classList.add('chosen'); fileZone.classList.add('has-file');
+    } else {
+      fileName.textContent='No file chosen';
+      fileName.classList.remove('chosen'); fileZone.classList.remove('has-file');
+    }
+  });
+
+  var form=document.getElementById('partnerForm');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var company=document.getElementById('company');
+    var email=document.getElementById('email');
+    var message=document.getElementById('message');
+    var ok=true;
+    [company,email,message].forEach(function(f){
+      if(!f.value.trim()){ f.style.borderColor='#a85b4e'; ok=false; }
+      else f.style.borderColor='';
+    });
+    var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    if(!emailOk){ email.style.borderColor='#a85b4e'; ok=false; }
+    if(!ok){ return; }
+    /* submission payload would be sent here (company, email, message, file) */
+    form.style.display='none';
+    document.getElementById('thanks').classList.add('show');
+    document.getElementById('intro').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
+</body>
+</html>

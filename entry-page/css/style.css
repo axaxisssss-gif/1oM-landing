@@ -1,0 +1,870 @@
+﻿:root {
+  /* Cool navy/charcoal — matches the ocean background video (test.mp4)
+     instead of the old room shot's warm brown-black. --gold/--gold-soft
+     shifted the same way, from bronze to steel-blue. */
+  --ink: #0a0c10;
+  --cream: #f5f3ef;
+  --grey-200: #e0e0e0;
+  --gold: #5c7488;
+  --gold-soft: #a9c2d1;
+  --stage-w: 1440;
+  --stage-h: 1063;
+  /* Apple's system easing: a weighted deceleration with no linear middle
+     and no overshoot. Used everywhere instead of mixing several curves,
+     so hover/focus motion reads as one consistent feel. */
+  --ease-apple: cubic-bezier(.16, 1, .3, 1);
+  /* Slow-start, slow-end S-curve — used only where something should
+     visibly rise into view (portal photo reveal) instead of snapping up
+     in the first instant the way --ease-apple's fast takeoff does. */
+  --ease-reveal: cubic-bezier(.45, 0, .2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  overflow: hidden;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: var(--cream);
+}
+
+a { color: inherit; text-decoration: none; }
+img { -webkit-user-drag: none; user-select: none; }
+
+/* ---------- Poster stage: fixed 1440x1063 design, scaled to fit viewport ---------- */
+
+.stage-outer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Shows only where the photo/video doesn't cover (letterboxed edges,
+     or before the media has loaded) — a gradient instead of a flat fill
+     so that margin doesn't read as a dead, uniform black bar. */
+  background: #000;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--stage-w) * 1px);
+  height: calc(var(--stage-h) * 1px);
+  /* .stage-outer is a flex container, and flex items shrink by default —      below a 1440px-wide viewport that silently squashed .stage's actual
+     width (but not height, since align-items isn't stretch) out from under
+     the 1440x1063 coordinate system every absolutely-positioned child
+     (.venn included) assumes, throwing them off-center. All responsive
+     sizing is meant to happen through main.js's transform: scale() alone. */
+  flex-shrink: 0;
+  transform-origin: center center;
+  /* Nudges the whole overlay (logo, venn, brand line — everything except
+     the background video, which lives in the sibling .ambient-scene and
+     stays put) down a bit from dead-center. */
+  margin-top: 28px;
+  /* Transparent, not --ink — the background photo now lives behind this in
+     .stage-outer, not inside .stage, and would otherwise be hidden by an
+     opaque fill here. */
+  background: transparent;
+  overflow: hidden;
+}
+
+/* ---------- Living-light background ---------- */
+
+.ambient-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #12141a;
+  z-index: 0;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  transform: scale(1.045);
+  filter: saturate(.62) contrast(1.08) brightness(.7);
+  will-change: opacity, transform;
+}
+
+.hero-bg--still {
+  opacity: 1;
+  transition: opacity 1.2s ease;
+}
+
+.hero-bg--video {
+  opacity: 0;
+  /* Quick handoff — the poster has already been on screen while the
+     video buffered, so a long crossfade just reads as "still frozen". */
+  transition: opacity .5s ease;
+}
+
+.ambient-scene.is-video-ready .hero-bg--video { opacity: .78; }
+.ambient-scene.is-video-ready .hero-bg--still { opacity: .34; }
+
+.ambient-light,
+.ambient-shadow,
+.ambient-vignette {
+  position: absolute;
+  pointer-events: none;
+  /* All atmospheric haze layers retired — the photo/video stands alone.
+     Rules kept below in case the living-light look ever comes back. */
+  display: none;
+}
+
+/* A restrained light bloom travels separately from the source footage. */
+.ambient-light {
+  inset: -25%;
+  background:
+    radial-gradient(ellipse at 23% 36%, rgba(150, 180, 205, .18) 0%, rgba(110, 140, 170, .08) 23%, transparent 52%),
+    linear-gradient(105deg, transparent 30%, rgba(150, 180, 205, .055) 48%, transparent 66%);
+  mix-blend-mode: screen;
+  filter: blur(45px);
+  opacity: .72;
+  transform: translate3d(-2.5%, -1%, 0) scale(1.05);
+  animation: ambientLightDrift 24s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Window-frame shadows give the wall architecture without moving the page. */
+.ambient-shadow--frame {
+  inset: -12%;
+  background:
+    linear-gradient(90deg,
+      transparent 0 26%,
+      rgba(5, 4, 3, .33) 26% 34%,
+      transparent 34% 61%,
+      rgba(5, 4, 3, .22) 61% 67%,
+      transparent 67% 100%),
+    linear-gradient(0deg,
+      transparent 0 38%,
+      rgba(5, 4, 3, .2) 38% 46%,
+      transparent 46% 100%);
+  filter: blur(28px);
+  mix-blend-mode: multiply;
+  opacity: .55;
+  transform: translate3d(-3%, 1%, 0) rotate(-.35deg) scale(1.08);
+  animation: frameShadowDrift 22s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ambient-shadow--soft {
+  width: 54vw;
+  height: 58vh;
+  left: -16vw;
+  top: -12vh;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .48);
+  filter: blur(90px);
+  opacity: .38;
+  transform: translate3d(0, 0, 0) rotate(8deg);
+  animation: softShadowDrift 28s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ambient-vignette {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 36%, rgba(4, 3, 2, 0) 72%, rgba(4, 3, 2, .03) 100%),
+    linear-gradient(180deg, rgba(2, 2, 2, 0), transparent 25%, transparent 72%, rgba(2, 2, 2, 0));
+}
+
+/* A flat dark layer over the whole video, not just behind one element —    knocks the overall brightness down a step so the white text sitting on
+   top of it (logo, circles, brand line) reads clearly wherever it lands,
+   without singling out any one spot. */
+.ambient-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, .06);
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes ambientLightDrift {
+  0%   { transform: translate3d(-2.5%, -1%, 0) scale(1.05); opacity: .62; }
+  55%  { opacity: .76; }
+  100% { transform: translate3d(3.5%, 1.5%, 0) scale(1.08); opacity: .67; }
+}
+
+@keyframes frameShadowDrift {
+  0%   { transform: translate3d(-3%, 1%, 0) rotate(-.35deg) scale(1.08); opacity: .48; }
+  100% { transform: translate3d(3.5%, -1%, 0) rotate(.35deg) scale(1.1); opacity: .58; }
+}
+
+@keyframes softShadowDrift {
+  0%   { transform: translate3d(-2vw, 0, 0) rotate(8deg); opacity: .32; }
+  100% { transform: translate3d(10vw, 5vh, 0) rotate(12deg); opacity: .4; }
+}
+
+/* ---------- Reveal-on-load elements ---------- */
+
+.reveal { opacity: 0; }
+
+.logo-mark {
+  position: absolute;
+  left: 50%;
+  top: 194px;
+  width: 126px;
+  height: 55.9px;
+  transform: translate(-50%, 0);
+  text-align: center;
+  filter: drop-shadow(0 2px 18px rgba(0,0,0,0.45));
+}
+.logo-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* The small "1percent of miracle" tagline sits a step behind the mark
+   itself, so the lockup reads with hierarchy instead of one flat white. */
+.logo-mark svg [id="Group_3"] { opacity: 0.5; }
+
+/* ---------- Venn gateway ---------- */
+
+.venn {
+  position: absolute;
+  left: 478.8px;
+  top: 275px;
+  width: 482.4px;
+  height: 440.1px;
+}
+
+
+.venn-core {
+  position: absolute;
+  left: 220.2px;
+  top: 231px;
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  opacity: 1;
+  /* Soft halo so the dot reads as a point of light, not a printed mark.
+     Brightness bump because the raw dot graphic reads too dim/hazy on
+     its own at this size. */
+  filter: brightness(1.35) drop-shadow(0 0 8px rgba(245, 243, 239, .55));
+  transition: opacity .5s var(--ease-apple);
+}
+/* Any portal being hovered/focused — including Outer Beauty — hides the
+   center dot the same way, since its photo reveal covers that spot. */
+.venn.is-focused .venn-core {
+  opacity: 0;
+}
+
+.portal {
+  position: absolute;
+  width: 279px;
+  height: 279px;
+  border-radius: 50%;
+  display: block;
+  cursor: pointer;
+  transform: scale(1);
+  transform-origin: 50% 50%;
+  transition: transform .5s var(--ease-apple);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.portal:hover,
+.portal:focus-visible {
+  transform: scale(1.022);
+}
+.portal:active { transform: scale(.995); transition-duration: .2s; }
+
+.portal--outer    { left: 100.8px; top: 0px;     z-index: 3; }
+.portal--inner    { left: 0px;     top: 161.1px; z-index: 2; }
+.portal--wellness { left: 203.4px; top: 161.1px; z-index: 2; }
+
+/* Whichever circle is hovered/focused must draw above the other two, or its
+   ring gets cut off where it passes behind a higher-stacked neighbor (Inner
+   / Wellness sit under Outer's static z-index otherwise). */
+.portal.is-active {
+  z-index: 10;
+}
+
+/* While one portal is hovered/focused, push the other two nearly out of
+   sight so the active circle reads as the sole focus. */
+.venn.is-focused .portal:not(.is-active) {
+  transform: scale(.995);
+}
+.venn.is-focused .portal:not(.is-active) .portal-ring {
+  opacity: .06;
+  filter: none;
+}
+.venn.is-focused .portal:not(.is-active) .portal-ring-draw {
+  opacity: .06;
+}
+.venn.is-focused .portal:not(.is-active) .portal-label {
+  opacity: .58;
+}
+.venn.is-focused .portal:not(.is-active) .portal-window {
+  opacity: 0;
+}
+
+/* At rest the circle has no photo yet, so without this it's just a hole
+   showing the plain wall behind it. A faint black gradient fills that idle
+   state instead, and dissolves away as the hover photo takes over. */
+.portal-idle-veil {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(120, 110, 100, .22) 0%, rgba(120, 110, 100, .13) 60%, rgba(120, 110, 100, .06) 100%);
+  opacity: 1;
+  transition: opacity .55s var(--ease-apple);
+  pointer-events: none;
+}
+/* A brighter twin of the idle fill that lives on top at opacity 0 and
+   breathes in only while the eclipse lap runs. Opacity interpolates
+   smoothly (unlike animating the gradient itself, which steps), so the
+   interior brightens and settles with no color snapping. */
+.portal-idle-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(175, 162, 148, .2) 0%, rgba(175, 162, 148, .12) 60%, rgba(175, 162, 148, .06) 100%);
+  opacity: 0;
+}
+.portal.is-arriving .portal-idle-veil::after {
+  animation: arrivalWash 1.5s ease-in-out 1;
+}
+@keyframes arrivalWash {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  75%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.portal:hover .portal-idle-veil,
+.portal:focus-visible .portal-idle-veil {
+  opacity: 0;
+}
+
+/* Base window: image is hidden at rest (matches the Figma mock, where the
+   filled-in photo depicts the HOVER state, not the resting state — all three
+   circles start empty and reveal their photo only on hover/focus). */
+.portal-window {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image: url('../assets/hero-bg.jpg');
+  background-repeat: no-repeat;
+  background-size: 1440px 1063px;
+  opacity: 0;
+  transform: scale(1.025);
+  filter: brightness(.96) saturate(.88);
+  transition: opacity .7s var(--ease-apple), transform .7s var(--ease-apple), filter .5s var(--ease-apple);
+  /* Feathers the last stretch of the circle so the photo melts into the
+     wall behind it instead of ending in a hard, stickered-on edge — the
+     photo itself stays fully visible everywhere but right at the rim. */
+  -webkit-mask-image: radial-gradient(circle, #000 86%, transparent 100%);
+  mask-image: radial-gradient(circle, #000 86%, transparent 100%);
+}
+.portal:hover .portal-window,
+.portal:focus-visible .portal-window {
+  opacity: .88;
+  transform: scale(1);
+  transition: opacity .85s var(--ease-reveal), transform .85s var(--ease-reveal), filter .45s var(--ease-apple);
+}
+
+/* Each portal now has its own dedicated photo from Figma (all three follow
+   the same pattern — no more shared hero-bg "window" crop). */
+.portal--outer .portal-window.portal-window--photo {
+  background-image: url('../assets/outer_change.png');
+  background-size: cover;
+  background-position: center 30%;
+}
+.portal--inner .portal-window.portal-window--photo {
+  background-image: url('../assets/inner-photo.png');
+  background-size: cover;
+  background-position: center;
+}
+.portal--wellness .portal-window.portal-window--photo {
+  background-image: url('../assets/wellness-photo.png?v=2');
+  background-size: cover;
+  background-position: center;
+}
+
+.portal:hover .portal-window,
+.portal:focus-visible .portal-window {
+  filter: brightness(1.1) saturate(.98);
+}
+
+.portal-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Real border (not a masked-down fill, which aliased badly) but with a
+     gradient running around it instead of one flat color, so the line
+     reads as catching light unevenly rather than a uniform, machine-drawn
+     ring. Static double-background + mask-composite trick (no animation,
+     no rotation) — this only ever paints once, so it can't shimmer. */
+  border: 2px solid transparent;
+  background: conic-gradient(from 225deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.32) 100%) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .85;
+  transition: opacity .5s var(--ease-apple);
+}
+/* Each circle's lit point sits at a different angle, so the three never
+   read as stamped copies of the same ring. */
+.portal--inner .portal-ring {
+  background: conic-gradient(from 100deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.32) 100%) border-box;
+}
+.portal--wellness .portal-ring {
+  background: conic-gradient(from 320deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.32) 100%) border-box;
+}
+
+/* One-time arrival flash: same ring, same mask trick, but with much
+   stronger stops — sits on top of .portal-ring and gets faded out by
+   main.js right after landing, so the circle reads as snapping into
+   sharp focus before settling into the quiet resting line underneath. */
+.portal-ring-flash {
+  /* Retired: the arrival emphasis is now the sequential eclipse lap
+     (.portal::before/::after). Running both at once drew a doubled line
+     on Outer, whose lap overlaps the old flash's dissolve window. JS
+     still animates this node's opacity, so it must stay display:none
+     rather than deleted. */
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 225deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.5) 100%) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.portal--inner .portal-ring-flash {
+  background: conic-gradient(from 100deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.5) 100%) border-box;
+}
+.portal--wellness .portal-ring-flash {
+  background: conic-gradient(from 320deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0.5) 100%) border-box;
+}
+
+/* Eclipse-style halo + orbiting hotspot (李멸퀬鍮꾨뵒— . These CANNOT live
+   inside .portal-ring — its border-only mask (mask-composite: exclude)
+   clips every descendant, pseudo-elements included, down to the 2px band.
+   So both layers sit on .portal itself, outside the mask. */
+
+/* Cool blue-white corona bleeding out from the rim, like the light around
+   the black disc in the reference video. */
+.portal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* No border here — the crisp line is .portal-ring's job; a second
+     stroke at a slightly different radius read as a doubled line. This
+     layer only carries the soft outward glow. */
+  box-shadow: 0 0 40px rgba(255, 238, 215, .28), 0 0 90px rgba(255, 228, 195, .15), 0 0 140px rgba(255, 220, 180, .07);
+  pointer-events: none;
+  opacity: 0;
+  /* Glows with the arrival lap, then fades out with it — no permanent
+     halo. No CSS delay: main.js adds .is-arriving to each portal at the
+     exact moment its circle starts fading in, so the light and the
+     circle/label always move together regardless of load timing. */
+}
+.portal.is-arriving::before {
+  animation: eclipseHalo 1.5s ease-in-out 1 forwards;
+}
+
+@keyframes eclipseHalo {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  75%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* The "diamond ring" hotspot: one blazing point of light sitting right on
+   the rim, slowly orbiting the circle. A tiny radial burst painted at the
+   top edge of an invisible disc, then the whole disc rotates — pure GPU
+   transform, nothing repaints per frame. */
+.portal::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  /* Soft comet of light sweeping the rim — a long arc that brightens
+     toward its head instead of a hard dot. The conic gradient paints the
+     arc, the radial mask confines it to a thin band hugging the ring,
+     and a touch of blur melts it into the rim light. */
+  /* The head peaks just before 360° and tapers back to nothing — both
+     ends of the arc dissolve gradually, so the light reads as a soft
+     gliding sheen rather than a stick with a chopped-off tip. */
+  background: conic-gradient(from 0deg,
+    transparent 0deg,
+    transparent 252deg,
+    rgba(255, 225, 185, .1) 288deg,
+    rgba(255, 240, 215, .45) 324deg,
+    rgba(255, 250, 240, .85) 344deg,
+    rgba(255, 240, 215, .25) 355deg,
+    transparent 360deg);
+  /* Band pushed flush against the outer edge — no inner offset, so the
+     comet rides exactly on the ring's outline. */
+  -webkit-mask: radial-gradient(closest-side, transparent 98.4%, #000 99.2%, #000 100%);
+  mask: radial-gradient(closest-side, transparent 98.4%, #000 99.2%, #000 100%);
+  filter: blur(.8px);
+  pointer-events: none;
+  opacity: 0;
+  /* One lap only, triggered by .is-arriving in sync with the circle's
+     own fade-in — then it's gone for good. */
+}
+.portal.is-arriving::after {
+  animation: eclipseOrbit 1.5s linear 1 forwards;
+}
+
+@keyframes eclipseOrbit {
+  0%   { transform: rotate(0deg); opacity: 0; }
+  6%   { opacity: 1; }
+  72%  { opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 0; }
+}
+
+.portal:hover .portal-ring,
+.portal:focus-visible .portal-ring {
+  background: rgba(255, 255, 255, 0.15) border-box;
+  opacity: .6;
+}
+
+/* Permanent living glint: a short bright arc that travels around the ring
+   forever. Pure SVG stroke animation (stroke-dashoffset) instead of a
+   rotating/recomputed gradient+mask — the browser just slides an existing
+   stroke along a fixed path, so there's nothing to repaint per frame and
+   nothing to shimmer. Normal blend, not screen — screen would amplify the
+   moving video underneath into its own flicker regardless of the glint's
+   own motion. */
+.portal-ring-draw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ring-glint {
+  display: none;
+}
+
+.portal-label {
+  position: absolute;
+  width: 107px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform .5s var(--ease-apple), opacity .5s var(--ease-apple);
+}
+/* Positions match the original Figma layout: each label is pushed away from
+   the circle's true center, out toward the non-overlapping "petal" of the
+   venn, so it never collides with a neighboring circle's text. */
+.portal--outer    .portal-label { left: 86.4px;  top: 67.5px;  }
+.portal--inner    .portal-label { left: 63.9px;  top: 114.3px; }
+.portal--wellness .portal-label { left: 105.3px; top: 111.6px; }
+
+.portal:hover .portal-label,
+.portal:focus-visible .portal-label { transform: translateY(-3px); }
+
+.portal-title {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 29px;
+  line-height: 1.1;
+  color: var(--grey-200);
+}
+
+.portal-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  color: var(--grey-200);
+  white-space: nowrap;
+  /* Quiet at rest — only asserts itself once the photo is up on hover. */
+  opacity: 0.55;
+  transition: opacity .5s var(--ease-apple);
+}
+.portal-cta-arrow {
+  display: inline-block;
+  transition: transform .5s var(--ease-apple);
+}
+.portal:hover .portal-cta,
+.portal:focus-visible .portal-cta {
+  opacity: 1;
+}
+.portal:hover .portal-cta-arrow,
+.portal:focus-visible .portal-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Brand line ---------- */
+
+.brandline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 722px;
+  text-align: center;
+  transform: translateY(14px);
+}
+
+.brandline-row {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brandline-word {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  opacity: 0.68;
+  mix-blend-mode: overlay;
+  white-space: nowrap;
+}
+
+.bl-word {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.brandline-sub {
+  margin: 8px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: -0.3px;
+  /* Softened off the raw cream — right under the circles, full-strength
+     white read as a stark, separate block instead of a quiet closing line. */
+  color: rgba(245, 243, 239, 0.72);
+}
+
+.brandline-copy {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #f5f3ef;
+  opacity: 0.38;
+}
+
+/* ---------- Film grain ---------- */
+
+/* A faint, flickering noise layer over the whole frame — reads as film
+/* ---------- Cinematic letterbox bars ---------- */
+
+/* Fixed top/bottom black bars, independent of the actual window aspect —    the "widescreen film" frame, not a derived leftover-space fill (the
+   stage's own 1440:1063 ratio is narrower than most monitors, so relying
+   on real letterboxing would put the gap on the sides, not top/bottom). */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 9vh;
+  background: #000;
+  z-index: 35;
+  pointer-events: none;
+}
+body::before { top: 0; }
+body::after { bottom: 0; }
+
+/* ---------- Click fade-transition veil ---------- */
+
+.zoom-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--ink);
+  opacity: 0;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .portal, .portal-window, .portal-ring, .portal-label,
+  .hero-bg, .reveal, .ambient-light, .ambient-shadow,
+  .portal-ring-draw, .venn-core, .portal::before, .portal::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .portal-ring-draw { display: none !important; }
+  /* The ambient background loop stays on even under reduced motion (it
+     used to be display:none here, which blanked the bg on phones with
+     the system-wide Reduce Motion toggle) — but it keeps its fade. */
+  .hero-bg--video { transition: opacity .5s ease !important; }
+  .ambient-light { transform: none; opacity: .58; }
+  .ambient-shadow--frame { transform: none; opacity: .5; }
+  .ambient-shadow--soft { transform: none; opacity: .34; }
+}
+
+/* ---------- Mobile: three circles in one slightly-overlapping column ---------- */
+/* The desktop canvas is a fixed 1440x1063 design scaled by JS to fit any
+   viewport — but scaling that whole wide, short canvas down to fit a
+   narrow, tall phone forces the scale to be tiny (width-bound), so a
+   "200px" circle would render at a fraction of that on an actual phone
+   screen: too small to comfortably tap. Mobile instead gets its own much
+   smaller design canvas (--stage-w/--stage-h below, read by main.js's
+   fitStage()), sized close to an actual phone's proportions, so circle
+   sizes given here are close to their real on-screen size rather than
+   shrunk again by an outsized scale factor.
+   Same JS timeline as desktop (entrance, ring-draw, hover, click veil) —    only geometry changes here: three circles, same order (Inner, Outer,
+   Wellness) top to bottom, pulled close enough to overlap slightly. */
+@media (max-width: 760px) {
+  /* main.js's fitStage() already scales the mobile canvas by
+     min(vw/w, vh/h), so it always fits inside the real viewport in both
+     directions — nothing here should ever need to scroll. This just
+     hardens that against iOS Safari's rubber-band bounce, which can
+     still occur on a fixed-position page even when nothing overflows. */
+  html, body {
+    position: fixed;
+    overscroll-behavior: none;
+  }
+
+  /* Height padded past the logo-to-copyright content span (see comment
+     at .brandline below) so there's real breathing room top AND bottom
+     even before anything animates in, not just whatever's left over. */
+  :root {
+    --stage-w: 430;
+    --stage-h: 760;
+  }
+
+  /* Desktop nudges the stage 28px below dead-center; on phones the canvas
+     itself is already balanced (equal breathing room above the logo and
+     below the copyright), so the whole thing pins to the exact vertical
+     center of whatever screen height it lands on. */
+  .stage {
+    margin-top: 0;
+  }
+
+  /* Phones keep cover (fills every screen, no bands — sides crop a bit on
+     screens taller than the 9:16 video) but drop desktop's extra 2% bleed
+     + 1.045 zoom, so no more of the frame is lost than cover requires. */
+  .hero-bg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  /* Logo is the smallest thing on the page relative to the circles here —      shrunk further so the three circles (the actual navigation) clearly
+     read as the lead element, with real breathing room above it and a
+     real gap before the first circle (not just touching it). */
+  /* Whole stack (logo → copyright) sits ~32px lower than the first pass,
+     which left ~140px below the copyright vs 60px above the logo — now
+     both ends breathe about equally (~92px each). Logo also bumped +5%
+     (115 → 121px) and given a wider gap before the first circle. */
+  .logo-mark {
+    top: 92px;
+    width: 121px;
+    height: 54px;
+  }
+
+  /* Same triangle venn as desktop, scaled by 220/279 ≈ 0.789 and centered
+     in the 430px mobile canvas — the client wants the three circles
+     gathered in the middle, not a vertical column. */
+  .venn {
+    left: 25px;
+    top: 176px;
+    width: 380px;
+    height: 347px;
+  }
+
+  .portal--outer,
+  .portal--inner,
+  .portal--wellness {
+    width: 220px;
+    height: 220px;
+  }
+
+  .portal--outer    { left: 79.5px; top: 0px;   z-index: 3; }
+  .portal--inner    { left: 0px;    top: 127px; z-index: 2; }
+  .portal--wellness { left: 160.4px; top: 127px; z-index: 2; }
+
+  /* Desktop's petal offsets, scaled — each label pushed out toward the
+     non-overlapping part of its own circle, clear of the neighbors. */
+  .portal--outer    .portal-label { left: 68px; top: 53px; width: 84px; gap: 7px; }
+  .portal--inner    .portal-label { left: 50px; top: 90px; width: 84px; gap: 7px; }
+  .portal--wellness .portal-label { left: 83px; top: 88px; width: 84px; gap: 7px; }
+  .portal-title { font-size: 23px; }
+  .portal-cta { font-size: 11px; }
+
+  /* Thinner than desktop's 2px border — proportionate to a smaller ring
+     radius so it doesn't read as a thick painted band. */
+  .portal-ring {
+    border-width: 2px;
+  }
+
+  /* Triangle layout has a real triple-overlap point again, so the center
+     dot comes back — desktop position/size scaled by the same 0.789. */
+  .venn-core {
+    left: 173.6px;
+    top: 182px;
+    width: 33px;
+    height: 33px;
+  }
+
+  /* top + its permanent 14px translateY + row/sub/copy stack lands with
+     a real margin above the bottom edge instead of running flush to it. */
+  .brandline {
+    top: 526px;
+  }
+  .brandline-word { font-size: 25px; }
+  /* Tighter than desktop's 44px — "Beauty Is Balance" and the tagline
+     read as one connected block instead of two separated ones. */
+  .brandline-sub { font-size: 15px; margin-top: 8px; }
+  .brandline-copy { font-size: 11px; margin-top: 12px; }
+
+  body::before,
+  body::after {
+    display: none;
+  }
+}
