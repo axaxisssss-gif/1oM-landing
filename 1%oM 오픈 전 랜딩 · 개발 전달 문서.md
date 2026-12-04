@@ -60,7 +60,7 @@ Dec 1, 2026 · 유지
 - 카드 3개(이미지 + 제목 + 설명)
   - Outer Beauty: Curated across brands, / validated by experts and real users.
   - Inner Beauty: Ingredients, manufacturing, and testing, / made clear and simple.
-  - Wellness Activities: Classes vetted by our team, / easy to explore and book.
+  - Wellness Experiences: Classes vetted by our team, / easy to explore and book.
 
 ### 4. 루틴
 
