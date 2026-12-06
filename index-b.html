@@ -593,7 +593,8 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
 .q-step.active{ display:block; animation:qIn .4s var(--ease); }
 @keyframes qIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
 .q-label{ margin-bottom:12px; }
-.q-h{ margin:0 0 22px; font-family:var(--font-serif); font-style:italic; font-weight:400; font-size:1.35rem; line-height:1.25; letter-spacing:.01em; white-space:nowrap; }
+.q-h{ margin:0 0 22px; font-family:var(--font-serif); font-style:italic; font-weight:400; font-size:1.35rem; line-height:1.25; letter-spacing:.01em; white-space:normal; }
+.q-sub{ margin:-14px 0 18px; font-size:14px; color:var(--smoke); line-height:1.4; } /* "Select all that apply." under each question */
 .q-step[data-step="4"] .q-h{ text-align:center; } /* email step: heading centered, note stays left */
 .q-step[data-step="4"] .q-h{ font-size:1.65rem; margin-bottom:9px; }
 .q-options{ display:flex; flex-direction:column; gap:12px; }
@@ -914,7 +915,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     <div class="sec-head reveal">
       <p class="sec-q">So many options, <br class="brk-m">but not sure what's right for you?</p>
       <h2 class="type-heading typewriter" style="white-space:nowrap; max-width:none">The best of every brand, <br class="brk-m">in one <span class="serif">routine.</span></h2>
-      <p class="sec-note">More than a product list. <br>Thoughtfully curated for your skin, body, <br class="brk-m">and lifestyle.</p>
+      <p class="sec-note">More than a product list. <br>Skincare, wellness products, and experiences. <br>Thoughtfully curated for you.</p>
     </div>
 
     <div class="routine-stage-wrap burst">
@@ -1062,25 +1063,32 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       <div class="q-prog-track"><div class="q-prog-fill" id="qProgFill" style="width:33.33%"></div></div>
     </div>
 
-    <!-- STEP 1 — Outer / skin type + level -->
+    <!-- STEP 1 — Outer Beauty (multi) -->
     <div class="q-step active" data-step="1">
       <span class="label q-label">Outer Beauty</span>
-      <h2 class="q-h">What's your skin type?</h2>
-      <div class="q-options" id="skinOptions"></div>
+      <h2 class="q-h">What are your skincare goals?</h2>
+      <p class="q-sub">Select all that apply.</p>
+      <div class="q-options" data-multi data-key="outer">
+        <button class="q-opt" type="button" data-val="Hydration &amp; nourishment">Hydration &amp; nourishment</button>
+        <button class="q-opt" type="button" data-val="Calm &amp; balanced skin">Calm &amp; balanced skin</button>
+        <button class="q-opt" type="button" data-val="Clear &amp; healthy-looking skin">Clear &amp; healthy-looking skin</button>
+        <button class="q-opt" type="button" data-val="Glow &amp; healthy aging">Glow &amp; healthy aging</button>
+      </div>
       <div class="q-nav single">
         <button class="btn-cream" data-next disabled>Next</button>
       </div>
     </div>
 
-    <!-- STEP 2 — Inner -->
+    <!-- STEP 2 — Inner Beauty (multi) -->
     <div class="q-step" data-step="2">
       <span class="label q-label">Inner Beauty</span>
-      <h2 class="q-h">What would you like support with?</h2>
-      <div class="q-options" data-single>
-        <button class="q-opt" data-val="Energy &amp; fatigue">Energy &amp; fatigue</button>
-        <button class="q-opt" data-val="Better sleep">Better sleep</button>
-        <button class="q-opt" data-val="Digestion &amp; gut health">Digestion &amp; gut health</button>
-        <button class="q-opt" data-val="Stress &amp; mood">Stress &amp; mood</button>
+      <h2 class="q-h">What areas of your wellness would you like to support?</h2>
+      <p class="q-sub">Select all that apply.</p>
+      <div class="q-options" data-multi data-key="inner">
+        <button class="q-opt" type="button" data-val="Nutrition &amp; gut health">Nutrition &amp; gut health</button>
+        <button class="q-opt" type="button" data-val="Energy &amp; focus">Energy &amp; focus</button>
+        <button class="q-opt" type="button" data-val="Sleep &amp; stress relief">Sleep &amp; stress relief</button>
+        <button class="q-opt" type="button" data-val="Daily balance &amp; beauty from within">Daily balance &amp; beauty from within</button>
       </div>
       <div class="q-nav">
         <button class="btn-ghost" data-back>Back</button>
@@ -1088,15 +1096,16 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       </div>
     </div>
 
-    <!-- STEP 3 — Wellness -->
+    <!-- STEP 3 — Wellness Experiences (multi) -->
     <div class="q-step" data-step="3">
       <span class="label q-label">Wellness Experiences</span>
-      <h2 class="q-h">What would you love to experience?</h2>
-      <div class="q-options" data-single>
-        <button class="q-opt" data-val="Relax &amp; recharge">Relax &amp; recharge</button>
-        <button class="q-opt" data-val="Move &amp; strengthen">Move &amp; strengthen</button>
-        <button class="q-opt" data-val="Find my balance">Find my balance</button>
-        <button class="q-opt" data-val="Connect &amp; explore">Connect &amp; explore</button>
+      <h2 class="q-h">What types of wellness experiences interest you?</h2>
+      <p class="q-sub">Select all that apply.</p>
+      <div class="q-options" data-multi data-key="wellness">
+        <button class="q-opt" type="button" data-val="Fitness &amp; movement">Fitness &amp; movement</button>
+        <button class="q-opt" type="button" data-val="Relaxation &amp; mindfulness">Relaxation &amp; mindfulness</button>
+        <button class="q-opt" type="button" data-val="Nature &amp; animal experiences">Nature &amp; animal experiences</button>
+        <button class="q-opt" type="button" data-val="Creative &amp; lifestyle experiences">Creative &amp; lifestyle experiences</button>
       </div>
       <div class="q-nav">
         <button class="btn-ghost" data-back>Back</button>
@@ -2026,59 +2035,18 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     var progNum = document.getElementById('qProgNum');
     var progBox = document.getElementById('qProg');
     var current = 1;
-    var answers = { skinType:null, skinLevel:null, inner:null, wellness:null, email:'', consent:false };
+    var answers = { outer:[], inner:[], wellness:[], email:'', consent:false };
 
-    var skinTypes = [
-      {name:'Dry', q:'How dry does your skin feel?'},
-      {name:'Oily', q:'How oily does your skin get?'},
-      {name:'Combination', q:'How uneven does your skin feel?'},
-      {name:'Sensitive', q:'How easily does your skin react?'},
-      {name:'Acne-Prone', q:'How severe are your breakouts?'}
-    ];
-    var levels=[{emo:'🙂',name:'Mild'},{emo:'😕',name:'Moderate'},{emo:'😣',name:'Severe'}];
-
-    var skinBox = document.getElementById('skinOptions');
-    skinTypes.forEach(function(t){
-      var wrap=document.createElement('div');
-      var btn=document.createElement('button'); btn.className='q-opt'; btn.type='button';
-      btn.innerHTML='<span class="nm">'+t.name+'</span><span class="lvl-badge"></span>';
-      var lv=document.createElement('div'); lv.className='q-levels';
-      lv.innerHTML='<p class="lvl-q">'+t.q+'</p><div class="q-levels-row">'+
-        levels.map(function(l){ return '<button type="button" class="lvl-btn" data-lvl="'+l.name+'"><span class="emo">'+l.emo+'</span>'+l.name+'</button>'; }).join('')+'</div>';
-      wrap.appendChild(btn); wrap.appendChild(lv);
-      skinBox.appendChild(wrap);
-
-      btn.addEventListener('click', function(){
-        var allOpts = skinBox.querySelectorAll('.q-opt');
-        var allLv = skinBox.querySelectorAll('.q-levels');
-        if(answers.skinType===t.name){ return; }
-        answers.skinType=t.name; answers.skinLevel=null;
-        allOpts.forEach(function(o){ o.classList.remove('selected'); o.classList.add('dim'); o.querySelector('.lvl-badge').textContent=''; });
-        allLv.forEach(function(x){ x.classList.remove('show'); x.querySelectorAll('.lvl-btn').forEach(function(b){ b.classList.remove('selected'); }); });
-        btn.classList.add('selected'); btn.classList.remove('dim');
-        lv.classList.add('show');
-        updateNext();
-      });
-
-      lv.querySelectorAll('.lvl-btn').forEach(function(lb){
-        lb.addEventListener('click', function(){
-          lv.querySelectorAll('.lvl-btn').forEach(function(b){ b.classList.remove('selected'); });
-          lb.classList.add('selected');
-          answers.skinLevel=lb.getAttribute('data-lvl');
-          btn.querySelector('.lvl-badge').textContent=answers.skinLevel;
-          updateNext();
-        });
-      });
-    });
-
-    modal.querySelectorAll('[data-single]').forEach(function(group){
+    /* all three question steps are multi-select ("Select all that apply") */
+    modal.querySelectorAll('[data-multi]').forEach(function(group){
+      var key = group.getAttribute('data-key');
+      if(!answers[key]) answers[key]=[];
       group.querySelectorAll('.q-opt').forEach(function(opt){
         opt.addEventListener('click', function(){
-          group.querySelectorAll('.q-opt').forEach(function(o){ o.classList.remove('selected'); });
-          opt.classList.add('selected');
-          var step = group.closest('.q-step').getAttribute('data-step');
-          if(step==='2') answers.inner=opt.getAttribute('data-val');
-          if(step==='3') answers.wellness=opt.getAttribute('data-val');
+          var val = opt.getAttribute('data-val');
+          var i = answers[key].indexOf(val);
+          if(i>=0){ answers[key].splice(i,1); opt.classList.remove('selected'); }
+          else{ answers[key].push(val); opt.classList.add('selected'); }
           updateNext();
         });
       });
@@ -2088,9 +2056,9 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     function updateNext(){
       var el=currentStepEl(); if(!el) return;
       var nextBtn=el.querySelector('[data-next]');
-      if(current===1 && nextBtn) nextBtn.disabled = !(answers.skinType && answers.skinLevel);
-      if(current===2 && nextBtn) nextBtn.disabled = !answers.inner;
-      if(current===3 && nextBtn) nextBtn.disabled = !answers.wellness;
+      if(current===1 && nextBtn) nextBtn.disabled = !answers.outer.length;
+      if(current===2 && nextBtn) nextBtn.disabled = !answers.inner.length;
+      if(current===3 && nextBtn) nextBtn.disabled = !answers.wellness.length;
       if(current===4){
         var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email) && answers.consent;
         document.getElementById('qSubmit').disabled = !ok;
