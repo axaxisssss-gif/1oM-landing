@@ -44,7 +44,7 @@ body{
   font-family:var(--font-sans);
   font-weight:400;
   font-size:16px;
-  line-height:1.6;
+  line-height:1.4;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   overflow-x:hidden;
@@ -205,18 +205,22 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .sec-q{ margin:0; font-size:clamp(1.05rem,1.8vw,1.3rem); color:var(--smoke); }
 .sec-emph{
   margin:0; font-family:var(--font-sans); font-weight:500;
-  font-size:clamp(1.7rem, 3.3vw, 2.5rem); line-height:1.2; letter-spacing:-0.02em; max-width:26ch;
+  font-size:clamp(1.7rem, 3.3vw, 2.5rem); line-height:1.5; letter-spacing:-0.02em; max-width:26ch;
 }
-.sec-note{ margin:0; color:var(--smoke); font-size:clamp(15px,1.5vw,17px); line-height:1.7; max-width:60ch; font-weight:300; }
+.sec-note{ margin:0; color:var(--smoke); font-size:clamp(15px,1.5vw,17px); line-height:1.5; max-width:60ch; font-weight:300; }
 /* PC only: drop the routine intro note a little lower under the heading */
 @media (min-width:761px){ #routine .sec-head .sec-note{ margin-top:0; } }
 
 /* ---------- What We Offer ---------- */
 #offer .wrap{ display:flex; flex-direction:column; gap:48px; align-items:center; }
-#offer .sec-head:first-child{ margin-top:44px; }
+#offer .sec-head:first-child{ margin-top:20px; }
 /* offer intro: the title holds alone mid-screen, then the stage unfolds beneath it */
 .offer-intro{ height:175vh; }
-.offer-intro-sticky{ position:sticky; top:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:84px; }
+.offer-intro-sticky{ position:sticky; top:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+/* the whole intro (headline + stage + harmony) scales as one block to fit any
+   screen height, so the hub window below is never cut off (JS sets the scale) */
+.offer-fit{ display:flex; flex-direction:column; align-items:center; gap:12px; transform-origin:center center; will-change:transform; }
+@media (max-width:760px){ .offer-fit{ display:contents; } }
 .offer-intro-sticky .sec-head, .offer-intro-sticky .offer-stage{ will-change:transform,opacity; }
 @media (prefers-reduced-motion:reduce){
   .offer-intro{ height:auto; }
@@ -236,14 +240,14 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
   .offer-stage .pile{ position:static !important; transform:none !important; opacity:1 !important; filter:none !important;
     flex:1 1 0; min-width:0; width:auto; max-width:160px; height:auto; }
   .offer-stage .pile .card{ display:none; }
-  .offer-stage .pile .card-front{ display:flex !important; position:static !important; width:100%; height:auto; aspect-ratio:auto; min-height:84px; border-radius:10px;
-    box-shadow:3px 5px 0 -1px rgba(255,255,255,.05), 6px 10px 0 -2px rgba(255,255,255,.035), 0 8px 18px rgba(0,0,0,.4); } /* stacked-deck look, offset DOWNWARD (not diagonally up) */
-  .offer-stage .pile{ margin-bottom:10px; } /* room for the stack offset below */
-  /* simplify: drop the address bar and the skeleton UI — keep only the title */
+  .offer-stage .pile .card-front{ display:flex !important; position:static !important; width:100%; height:auto; aspect-ratio:auto; border-radius:10px;
+    box-shadow:0 8px 18px rgba(0,0,0,.4); } /* 단순 그림자 — 쌓인 카드 효과 제거 */
+  .offer-stage .pile{ margin-bottom:0; }
+  /* simplify: drop the address bar, keep the photo + title (hide the longer description) */
   .offer-stage .pile .card-bar{ display:none; }
-  .offer-stage .pile .card-body{ padding:12px 6px; justify-content:center; }
-  .offer-stage .pile .card-body > :not(.card-title){ display:none; }
-  .offer-stage .pile .card-title{ font-size:15px; white-space:normal; line-height:1.25; text-align:center; } /* titles wrap to 2 lines */
+  .offer-stage .pile .card-cap{ padding:10px 6px 12px; }
+  .offer-stage .pile .card-desc{ display:none; }
+  .offer-stage .pile .card-title{ font-size:14px; white-space:normal; line-height:1.25; text-align:center; } /* titles wrap to 2 lines */
   /* the hub browser sits below, the cards fly down into it */
   .offer-stage .hub{ position:static !important; transform:none !important; width:100%; max-width:360px; height:auto; aspect-ratio:772/560; margin:0 auto; } /* taller window — the scaled entry page was losing ~25% at the bottom */
   .offer-stage .hub-shot iframe{ transform:scale(.3); opacity:1 !important; filter:none !important; }
@@ -254,24 +258,24 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 }
 
 .offer-stage{
-  position:relative; width:100%; max-width:1040px; height:628px; margin:8px auto;
+  position:relative; width:100%; max-width:1040px; height:728px; margin:8px auto;
   transform-origin:top center; /* scale-up grows downward, never into the headline above */
 }
 .offer-stage .piles{ display:contents; } /* desktop: wrapper is transparent so piles keep their absolute layout */
-.pile{ position:absolute; top:-18px; width:214px; }
+.pile{ position:absolute; top:0; width:240px; }
 /* the 3 browser windows de-blur + fade in one after another (no transform — keeps each pile's translateX position) */
 .offer-stage .pile{ opacity:0; filter:blur(7px); transition:opacity .7s var(--ease-exp), filter .7s var(--ease-exp); }
 .offer-stage .pile.in{ opacity:1; filter:blur(0); }
 @media (prefers-reduced-motion:reduce){ .offer-stage .pile{ opacity:1; filter:none; } }
-.pile .card, .flyer{
-  width:214px; height:140px; border-radius:13px; box-sizing:border-box; overflow:hidden;
+.pile .card-front, .flyer{
+  border-radius:13px; box-sizing:border-box; overflow:hidden;
   background:linear-gradient(180deg, #242425, #171718);
   border:1px solid rgba(255,255,255,.09);
   display:flex; flex-direction:column;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.38);
 }
-.pile .card{ position:absolute; }
-.flyer{ position:absolute; z-index:3; opacity:0; transform-origin:top left; }
+.pile .card-front{ position:relative; width:240px; }
+.flyer{ width:214px; height:140px; position:absolute; z-index:3; opacity:0; transform-origin:top left; }
 /* refined mini browser-window chrome */
 .card-bar{
   height:26px; flex-shrink:0; display:flex; align-items:center; gap:6px; padding:0 12px; position:relative;
@@ -287,9 +291,16 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
   font-size:8px; letter-spacing:.04em; color:var(--smoke-2);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-/* mini website UI skeleton inside each card — title centered, each layout different */
+/* B안: real photo/video + caption inside each browser window */
+.card-shot{ width:100%; aspect-ratio:16/10; overflow:hidden; background:#0f0f0f; } /* more horizontal so the stack is shorter → hub window below isn't cut off */
+.card-shot video, .card-shot img{ width:100%; height:100%; object-fit:cover; object-position:center 42%; display:block; }
+.card-cap{ padding:13px 14px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
+.card-desc{ margin:0; color:var(--smoke); font-size:11.5px; font-weight:300; line-height:1.5; }
+.fly-shot{ flex:1; background-size:cover; background-position:center; }
 .card-body{ flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; padding:10px 14px; }
-.card-title{ font-family:var(--font-serif); font-style:italic; font-size:18px; font-weight:400; color:var(--white); letter-spacing:.01em; white-space:nowrap; text-align:center; width:100%; }
+.card-title{ font-family:var(--font-serif); font-style:italic; font-size:17px; font-weight:400; color:var(--white); letter-spacing:.01em; white-space:normal; text-align:center; width:100%; }
+/* PC: larger card titles, kept on one line (never wrap to 2) */
+@media (min-width:761px){ .card-cap .card-title{ font-size:20px; white-space:nowrap; } }
 .sk-hero{ width:100%; height:20px; border-radius:6px; background:linear-gradient(110deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); }
 .sk-wide{ width:100%; height:24px; border-radius:6px; background:rgba(255,255,255,.05); }
 .sk-grid{ width:100%; display:flex; gap:7px; }
@@ -300,12 +311,12 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .sk-lines span:nth-child(2){ width:48%; }
 .sk-2x2{ width:100%; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .sk-2x2 span{ height:16px; border-radius:5px; background:rgba(255,255,255,.045); }
-.pile.p-outer{ left:50%; transform:translateX(calc(-50% - 252px)); }
+.pile.p-outer{ left:50%; transform:translateX(calc(-50% - 272px)); }
 .pile.p-inner{ left:50%; transform:translateX(-50%); }
-.pile.p-wellness{ left:50%; transform:translateX(calc(-50% + 252px)); }
+.pile.p-wellness{ left:50%; transform:translateX(calc(-50% + 272px)); }
 .hub{
   position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
-  width:772px; height:440px; border-radius:17px; overflow:hidden;
+  width:772px; height:408px; border-radius:17px; overflow:hidden;
   background:#0b0b0a; border:1px solid rgba(255,255,255,.09);
   display:flex; flex-direction:column;
   z-index:2; box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
@@ -319,26 +330,44 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .hub-bar .dot.r{ background:#ff5f57; }
 .hub-bar .dot.y{ background:#febc2e; }
 .hub-bar .dot.g{ background:#28c840; }
+/* the 1%oM window shows its own address, like a real browser tab */
+.hub-url{
+  position:absolute; left:50%; transform:translateX(-50%);
+  max-width:56%; padding:2px 18px; border-radius:var(--radius-full);
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07);
+  font-size:11px; letter-spacing:.04em; color:var(--smoke-2);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+@media (max-width:760px){ .hub-url{ font-size:9px; padding:2px 12px; } }
 /* the collected "everything together" screen fills the window as cards gather */
 .hub-shot{ flex:1; overflow:hidden; background:#0b0b0a; display:flex; align-items:center; justify-content:center; }
 /* the live entry-page (video + venn) renders at desktop size, scaled to fit; non-interactive */
 .hub-shot iframe{
   width:1366px; height:768px; flex:none; border:0; pointer-events:none;
   transform:scale(.588); transform-origin:center; /* slightly over-fills so no bands can ever show */
-  opacity:.32; filter:blur(3px) grayscale(.4);
+  opacity:1; filter:none; /* B안: hub를 투명도 없이 또렷하게 */
   transition:opacity .45s var(--ease), filter .45s var(--ease);
 }
 @media (prefers-reduced-motion:reduce){ .hub-shot iframe{ opacity:1; filter:none; } }
 
-/* offer heading: keep the doc's exact two-line break (…self-care, / 1%oM…) */
-#offer .sec-head h2{ max-width:none; font-size:clamp(1.7rem, 3.3vw, 2.5rem); line-height:1.18; }
+/* offer heading: same size as every other section title (Routine, CTA…) — the
+   viewport-fit scaling handles any overflow, so no need to shrink this one */
+#offer .sec-head h2{ max-width:none; font-size:clamp(1.7rem, 3.4vw, 2.5rem); line-height:1.2; }
 @media (max-width:760px){ #offer .sec-head h2{ font-size:1.65rem; } }
+@media (min-width:761px){
+  #offer .offer-intro-sticky .sec-head{ gap:16px; }
+}
 
 .offer-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; width:100%; }
 
 /* ---------- offer deck: title holds alone → cards unfold (desktop); mobile = pinned takeover ---------- */
-.offer-pin{ height:200vh; position:relative; margin-top:-16vh; }
-.offer-pin-sticky{ position:sticky; top:0; min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:56px; }
+/* B안: 아래 harmony 영역을 별도 pin 없이 영상(hub) 바로 아래 한 블록으로 — 한 번에 보임 */
+.offer-pin{ height:auto; position:relative; margin-top:-14vh; }
+.offer-pin-sticky{ position:static; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0 0 64px; }
+/* B안: harmony를 펼침 영역 안에서 영상과 함께 페이드인 (스크롤 불필요) */
+.offer-harmony{ font-size:clamp(0.95rem, 1.7vw, 1.3rem); max-width:none; text-align:center; opacity:0; margin-top:-20px; transition:opacity .5s var(--ease); } /* 음수 margin: 스테이지 scale(0.95) 하단 틈 보정 + 영상과의 간격 미세 조정 */
+@media (max-width:760px){ #offer .offer-harmony{ opacity:1; margin-top:24px; margin-bottom:64px; font-size:18px !important; } }
+@media (prefers-reduced-motion:reduce){ .offer-harmony{ opacity:1 !important; } }
 .offer-pin-sticky .sec-head{ margin-bottom:0; }
 .offer-pin-sticky .sec-head, .offer-deck{ will-change:transform,opacity; position:relative; z-index:1; }
 /* faint edge-bleed ghost cards flanking the 3 offer cards — same size as the cards, bottom fades into the bg */
@@ -381,7 +410,7 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 
 /* ---------- Routine ---------- */
 /* the routine lives on a charcoal panel so the fold/unfold edge reads against the black page */
-#routine .wrap.wipe{ background:radial-gradient(130% 100% at 50% 0%, #262626 0%, #1b1b1c 60%, #161617 100%); border:1px solid rgba(255,255,255,.04); box-shadow:0 30px 80px rgba(0,0,0,.4); border-radius:28px; padding-top:112px; padding-bottom:112px; width:92vw; max-width:92vw; flex:none; }
+#routine .wrap.wipe{ background:radial-gradient(130% 100% at 50% 0%, #262626 0%, #1b1b1c 60%, #161617 100%); border:1px solid rgba(255,255,255,.04); box-shadow:0 30px 80px rgba(0,0,0,.4); border-radius:28px; padding-top:92px; padding-bottom:92px; width:92vw; max-width:92vw; flex:none; }
 @media (max-width:760px){ #routine .wrap.wipe{ padding-top:48px; padding-bottom:48px; border-radius:20px; } }
 #routine{ background:var(--black); padding:0; } /* the pin track carries the scroll length */
 /* pin: the panel holds centered while you scroll, unfolding as the track scrubs through */
@@ -438,7 +467,7 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
   background:var(--cream); z-index:4; opacity:0; will-change:transform;
 }
 .rfly.rfly-img{ background-color:#fff; background-size:contain; background-repeat:no-repeat; background-position:center; border:1px solid rgba(0,0,0,.06); }
-.rlabel{ position:absolute; top:544px; width:148px; text-align:center; display:flex; flex-direction:column; gap:1px; line-height:1.3; }
+.rlabel{ position:absolute; top:544px; width:148px; text-align:center; display:flex; flex-direction:column; gap:4px; line-height:1.3; }
 .rlabel .brand{ font-size:12px; color:var(--smoke-2); }
 .rlabel .stp{ font-size:12px; color:var(--smoke); }
 .rlabel .nm{ font-family:var(--font-serif); font-style:italic; font-size:17px; font-weight:400; color:var(--white); letter-spacing:.01em; }
@@ -456,7 +485,7 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .cta-sec{ position:relative; overflow:hidden; padding:130px 0; } /* equal top & bottom */
 .cta-sec .wrap{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; }
 .cta-sec h2{ margin:0; font-size:clamp(1.7rem,3vw,2.2rem); font-weight:500; letter-spacing:-0.02em; }
-.cta-strong{ margin:0; font-size:clamp(1.2rem,2vw,1.5rem); font-weight:500; }
+.cta-strong{ margin:0; font-size:clamp(1.2rem,2vw,1.7rem); font-weight:500; }
 .cta-sec .hero-actions{ margin-top:14px; }
 
 /* ---------- Upcoming Event — the dark panel unfolds to full-bleed as it enters ---------- */
@@ -592,13 +621,24 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
   width:100%; text-align:left; cursor:pointer;
   background:var(--charcoal-2); border:1.5px solid var(--graphite); border-radius:12px;
   padding:16px 18px; color:var(--white); font-family:var(--font-sans); font-size:16px; font-weight:400;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  display:flex; align-items:center; justify-content:flex-start; gap:12px;
   transition:border-color .2s var(--ease), background .2s var(--ease), opacity .25s var(--ease);
 }
+/* round check in front of each option — fills with a check when selected */
+.q-opt::before{
+  content:''; flex:none; width:20px; height:20px; border-radius:50%;
+  border:1.5px solid var(--graphite); background:transparent no-repeat center/11px;
+  transition:border-color .2s var(--ease), background-color .2s var(--ease);
+}
+.q-opt:hover::before{ border-color:var(--smoke); }
 .q-opt:hover{ border-color:var(--smoke); }
 .q-opt.selected{ border-color:var(--white); background:#2b2926; }
+.q-opt.selected::before{
+  border-color:var(--white); background-color:var(--white);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171718' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
 .q-opt.dim{ opacity:.4; }
-.q-opt .lvl-badge{ font-size:13px; color:var(--smoke); }
+.q-opt .lvl-badge{ font-size:13px; color:var(--smoke); margin-left:auto; }
 .q-levels{ display:none; padding:14px 2px 2px; }
 .q-levels.show{ display:block; animation:qIn .3s var(--ease); }
 .q-levels .lvl-q{ font-family:var(--font-serif); font-style:italic; font-weight:400; letter-spacing:.01em; font-size:14px; color:var(--smoke); margin:0 0 10px; }
@@ -663,7 +703,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
   .routine-benefits{ grid-template-columns:1fr; gap:14px; }
 }
 @media (max-width:760px){
-  body{ font-size:16px; }
+  body{ font-size:14px; }
   .wrap{ padding:0 22px; }
   section{ padding:80px 0; }
   .routine-benefits{ width:auto !important; max-width:none !important; margin-top:0 !important; }
@@ -798,7 +838,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
   .fcard{ padding:24px 28px; }
   .q-h{ white-space:normal; } /* serif comes from the base rule; phones just wrap freely */
   .q-consent{ gap:8px; }
-  .q-consent span{ font-size:11px; } /* 12px measures 336px — wider than a 390px phone allows; 11px fits one line */
+  .q-consent span{ font-size:14px; } /* larger consent text on mobile (wraps to 2 lines rather than forcing one line) */
   /* founding progress bar: narrower with side breathing room, centered (parent flex centers it) */
   .progress{ width:84%; }
   .event-shell{ border-radius:16px; }
@@ -846,35 +886,34 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     <!-- intro: the title holds alone, then the stage unfolds into place beneath it -->
     <div class="offer-intro" id="offerIntro">
       <div class="offer-intro-sticky">
+       <div class="offer-fit" id="offerFit">
         <div class="sec-head reveal" id="offerHead">
           <span class="label">What We Offer</span>
-          <h2 class="type-heading typewriter">From skincare <br class="brk brk-m">to inner wellness <br class="brk-m">and everyday self-care, <br class="brk brk-m">1%oM brings it <span class="serif">all together.</span></h2>
+          <p class="sec-q">Skincare here, wellness essentials there, <br class="brk">experiences somewhere else?</p>
+          <h2 class="type-heading typewriter">From skincare <br>to inner wellness <br class="brk-m">and everyday self-care, <br>1%oM brings it <span class="serif">all together.</span></h2>
         </div>
 
         <div class="offer-stage" id="offerStage" aria-hidden="true">
       <div class="piles">
       <div class="pile p-outer" data-pile="outer">
-        <div class="card" style="top:0;left:0"></div>
-        <div class="card" style="top:5px;left:5px"></div>
-        <div class="card card-front" style="top:10px;left:10px">
-          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="card-url">outerbeauty.com</span></div>
-          <div class="card-body"><span class="card-title">Outer <br class="brk-m">Beauty</span><div class="sk-hero"></div><div class="sk-grid"><span></span><span></span><span></span></div></div>
+        <div class="card card-front">
+          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+          <div class="card-shot"><video src="assets/outer_video.mp4" autoplay muted loop playsinline></video></div>
+          <div class="card-cap"><span class="card-title">Outer <br class="brk-m">Beauty</span><p class="card-desc">Curated across brands, <br class="brk-m">validated by experts and real users.</p></div>
         </div>
       </div>
       <div class="pile p-inner" data-pile="inner">
-        <div class="card" style="top:0;left:0"></div>
-        <div class="card" style="top:5px;left:0"></div>
-        <div class="card card-front" style="top:10px;left:0">
-          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="card-url">innerbeauty.co</span></div>
-          <div class="card-body"><span class="card-title">Inner <br class="brk-m">Beauty</span><div class="sk-lines"><span></span><span></span></div><div class="sk-wide"></div></div>
+        <div class="card card-front">
+          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+          <div class="card-shot"><video src="assets/inner_video.mp4" autoplay muted loop playsinline></video></div>
+          <div class="card-cap"><span class="card-title">Inner <br class="brk-m">Beauty</span><p class="card-desc">Ingredients, manufacturing, and testing, <br class="brk-m">made clear and simple.</p></div>
         </div>
       </div>
       <div class="pile p-wellness" data-pile="wellness">
-        <div class="card" style="top:0;left:10px"></div>
-        <div class="card" style="top:5px;left:5px"></div>
-        <div class="card card-front" style="top:10px;left:0">
-          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="card-url">wellnessclub.studio</span></div>
-          <div class="card-body"><span class="card-title">Wellness <br class="brk-m">Experiences</span><div class="sk-2x2"><span></span><span></span><span></span><span></span></div></div>
+        <div class="card card-front">
+          <div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+          <div class="card-shot"><video src="assets/wellness_video.mp4" autoplay muted loop playsinline></video></div>
+          <div class="card-cap"><span class="card-title">Wellness <br class="brk-m">Experiences</span><p class="card-desc">Classes vetted by our team, <br>easy to explore and book.</p></div>
         </div>
       </div>
       </div><!-- /.piles -->
@@ -888,39 +927,13 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       </div>
 
       <div class="hub">
-        <div class="hub-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div class="hub-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="hub-url">1percentofmiracle.com</span></div>
         <div class="hub-shot"><iframe id="hubShot" src="entry-page/index.html" title="1%oM — beauty is balance" scrolling="no" tabindex="-1"></iframe></div>
       </div>
     </div>
-      </div>
-    </div>
-
-    <!-- toss-style pin: the headline holds while the three cards take over one by one -->
-    <div class="offer-pin">
-      <div class="offer-pin-sticky">
-        <!-- faint empty cards peeking off the sides (just a hint of colour, no image) -->
-        <div class="offer-ghost gl" aria-hidden="true"></div>
-        <div class="offer-ghost gr" aria-hidden="true"></div>
-        <div class="sec-head reveal" style="gap:26px">
-          <p class="sec-q">Skincare here, wellness essentials there, <br class="brk">experiences somewhere else?</p>
-          <h3 class="sec-emph type-heading">True beauty begins when <br>inner wellness and outer beauty <br class="brk-m">exist in <span class="serif">harmony.</span></h3>
-          <p class="sec-note">We believe beauty and wellness work better together. <br class="brk">Thoughtfully curated products and experiences, <br class="brk-m">all in one place.</p>
-        </div>
-
-        <div class="offer-deck stagger" id="offerDeck">
-          <article class="offer-card">
-            <div class="ph"><video src="assets/outer_video.mp4" autoplay muted loop playsinline></video></div>
-            <div class="body"><h3>Outer Beauty</h3><p>Curated across brands, <br class="brk brk-m">validated by experts and real users.</p></div>
-          </article>
-          <article class="offer-card">
-            <div class="ph"><video src="assets/inner_video.mp4" autoplay muted loop playsinline></video></div>
-            <div class="body"><h3>Inner Beauty</h3><p>Ingredients, manufacturing, and testing, <br class="brk brk-m">made clear and simple.</p></div>
-          </article>
-          <article class="offer-card">
-            <div class="ph"><video src="assets/wellness_video.mp4" autoplay muted loop playsinline></video></div>
-            <div class="body"><h3>Wellness Experiences</h3><p>Classes vetted by our team, <br>easy to explore and book.</p></div>
-          </article>
-        </div>
+      <!-- B안: harmony를 펼침 영역(sticky) 안으로 — 영상(hub)과 함께 한 번에 뜨고 스크롤 불필요 -->
+      <h3 class="sec-emph offer-harmony" id="offerHarmony">True beauty begins when <br>inner wellness and outer beauty <br class="brk-m">exist in <span class="serif">harmony.</span></h3>
+       </div><!-- /.offer-fit -->
       </div>
     </div>
   </div>
@@ -1320,25 +1333,45 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     if(!tr) return;
     var head = document.getElementById('offerHead');
     var stage = document.getElementById('offerStage');
+    var harmony = document.getElementById('offerHarmony');
     var th = head.querySelector('.type-heading');
     var mqm = window.matchMedia('(max-width:760px)');
     if(mqm.matches){ th.classList.add('is-visible'); return; } // mobile: no pin/typing/stage — just show the headline
     head.style.transition='none';
+    /* fit the whole intro block (headline + stage + harmony) to the viewport
+       height so the hub window is never cut off on shorter screens */
+    var fitEl = document.getElementById('offerFit');
+    function fitViewport(){
+      if(!fitEl || mqm.matches) return;
+      var H = fitEl.offsetHeight, vh = window.innerHeight;
+      var fit = Math.min(1, (vh - 18) / H);
+      fitEl.style.transform = fit < 1 ? 'scale('+fit.toFixed(4)+')' : 'none';
+      var mv = fit < 1 ? -(H*(1-fit)/2) : 0;
+      fitEl.style.marginTop = mv.toFixed(1)+'px';
+      fitEl.style.marginBottom = mv.toFixed(1)+'px';
+    }
     function cl(x){ return Math.min(Math.max(x,0),1); }
     function eo(x){ return 1 - Math.pow(1-x,3); }
     /* e: 0 = title alone centered, 1 = title risen + stage fully open */
     function applyFrame(e){
-      var bs = mqm.matches ? 0.86 : 1.1;
+      var bs = mqm.matches ? 0.86 : 0.95;
       var off = (stage.offsetHeight + 44)/2;
       head.style.transform = 'translateY('+((1-e)*off).toFixed(1)+'px)';
+      /* 타이핑이 끝나고 아래 영상/카드가 펼쳐질수록(e→1) 헤드라인을 점점 작게 */
+      if(th){ th.style.transformOrigin='center top'; th.style.transform='scale('+(1 - 0.15*e).toFixed(3)+')'; }
       stage.style.opacity = String(e);
       stage.style.transform = 'translateY('+((1-e)*56).toFixed(1)+'px) scale('+(bs*(0.92+0.08*e)).toFixed(3)+')';
+      /* harmony는 영상/카드가 자리잡는 후반부에 함께 떠오름 (스크롤 불필요) */
+      if(harmony) harmony.style.opacity = cl((e-0.35)/0.65).toFixed(3);
       if(e>=0.55 && !stage.dataset.pilesIn){
         stage.dataset.pilesIn='1';
         stage.querySelectorAll('.pile').forEach(function(p,i){ setTimeout(function(){ p.classList.add('in'); }, i*150); });
       }
     }
     applyFrame(0); // hold the title alone, stage hidden
+    fitViewport();
+    window.addEventListener('load', fitViewport);
+    setTimeout(fitViewport, 400); setTimeout(fitViewport, 1200); // re-fit after fonts/iframe settle
     var started=false, t0=null;
     function unfold(ts){
       if(t0===null) t0=ts;
@@ -1361,7 +1394,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       if(!started && r.top <= 2 && r.bottom > vh*0.6) play(); // section is pinned at the top → begin the sequence
     }
     window.addEventListener('scroll', function(){ if(!ticking){ ticking=true; requestAnimationFrame(onScroll); } }, {passive:true});
-    window.addEventListener('resize', function(){ applyFrame(started && th.dataset.typed ? 1 : 0); });
+    window.addEventListener('resize', function(){ applyFrame(started && th.dataset.typed ? 1 : 0); fitViewport(); });
     onScroll();
   })();
 
@@ -1370,6 +1403,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     if(reduce) return;
     var pin = document.querySelector('.offer-pin');
     if(!pin) return;
+    return; // B안: 카드가 위로 올라갔고 harmony는 영상 바로 아래 한 번에 — 별도 pin/스크롤필 연출 off (generic reveal이 처리)
     var head = pin.querySelector('.sec-head');
     var deck = document.getElementById('offerDeck');
     var ghosts = pin.querySelectorAll('.offer-ghost');
@@ -1433,40 +1467,43 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       }
       /* 3) the note follows */
       if(note){ var no = eo(cl((p-0.42)/0.14)); note.style.opacity = no.toFixed(3); note.style.transform = 'translateY('+((1-no)*20).toFixed(1)+'px)'; }
-      /* 4) finally the cards spread from the center to the sides */
-      var e = eo(cl((p-0.5)/0.38));
-      var off = (deck.offsetHeight + 56)/2;
-      head.style.transform = 'translateY('+((1-e)*off).toFixed(1)+'px)';
-      deck.style.opacity = String(e);
-      deck.style.transform = 'translateY('+((1-e)*40).toFixed(1)+'px)';
-      deck.style.filter = e >= 1 ? '' : 'blur('+((1-e)*16).toFixed(1)+'px) saturate('+(0.7+0.3*e).toFixed(2)+')'; // hazy → snaps crisp as it spreads
-      var cards = deck.querySelectorAll('.offer-card'), dw = deck.offsetWidth;
-      cards.forEach(function(c){
-        if(e >= 1){ c.style.transform=''; c.style.transition=''; return; } // settled: give hover back
-        var dx = (dw/2 - (c.offsetLeft + c.offsetWidth/2)) * (1-e); // gathered at center → slides out to its slot
-        c.style.transition='none';
-        c.style.transform = 'translateX('+dx.toFixed(1)+'px)';
-      });
-      /* side ghost cards: same box & same 32px gap as the real cards, fade in faintly with the spread */
-      var ref = cards[0], GAP = 32;
-      ghosts.forEach(function(g){
-        if(ref){
-          var cw = ref.offsetWidth, ch = ref.offsetHeight, isR = g.classList.contains('gr');
-          g.style.width = cw+'px'; g.style.height = ch+'px'; g.style.top = deck.offsetTop+'px';
-          g.style.left = (isR ? (deck.offsetLeft + deck.offsetWidth + GAP) : (deck.offsetLeft - GAP - cw)) + 'px';
-        }
-        var out = g.classList.contains('gr') ? 1 : -1;
-        g.style.opacity = (e*0.07).toFixed(3); // 거의 안 보이게 — barely there
-        g.style.transform = 'translateX('+(out*(1-e)*40).toFixed(1)+'px)'; // just a subtle outward drift as they appear
-      });
+      /* B안: the 3 deck cards moved up into the browser row, so there's nothing left to spread here */
+      if(deck){
+        var e = eo(cl((p-0.5)/0.38));
+        var off = (deck.offsetHeight + 56)/2;
+        head.style.transform = 'translateY('+((1-e)*off).toFixed(1)+'px)';
+        deck.style.opacity = String(e);
+        deck.style.transform = 'translateY('+((1-e)*40).toFixed(1)+'px)';
+        deck.style.filter = e >= 1 ? '' : 'blur('+((1-e)*16).toFixed(1)+'px) saturate('+(0.7+0.3*e).toFixed(2)+')'; // hazy → snaps crisp as it spreads
+        var cards = deck.querySelectorAll('.offer-card'), dw = deck.offsetWidth;
+        cards.forEach(function(c){
+          if(e >= 1){ c.style.transform=''; c.style.transition=''; return; } // settled: give hover back
+          var dx = (dw/2 - (c.offsetLeft + c.offsetWidth/2)) * (1-e); // gathered at center → slides out to its slot
+          c.style.transition='none';
+          c.style.transform = 'translateX('+dx.toFixed(1)+'px)';
+        });
+        /* side ghost cards: same box & same 32px gap as the real cards, fade in faintly with the spread */
+        var ref = cards[0], GAP = 32;
+        ghosts.forEach(function(g){
+          if(ref){
+            var cw = ref.offsetWidth, ch = ref.offsetHeight, isR = g.classList.contains('gr');
+            g.style.width = cw+'px'; g.style.height = ch+'px'; g.style.top = deck.offsetTop+'px';
+            g.style.left = (isR ? (deck.offsetLeft + deck.offsetWidth + GAP) : (deck.offsetLeft - GAP - cw)) + 'px';
+          }
+          var out = g.classList.contains('gr') ? 1 : -1;
+          g.style.opacity = (e*0.07).toFixed(3); // 거의 안 보이게 — barely there
+          g.style.transform = 'translateX('+(out*(1-e)*40).toFixed(1)+'px)'; // just a subtle outward drift as they appear
+        });
+      }
     }
     window.addEventListener('scroll', function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } }, {passive:true});
     window.addEventListener('resize', upd);
     mqm.addEventListener('change', function(){
       setFill(!mqm.matches);
       if(mqm.matches){
-        head.style.transform=''; deck.style.opacity=''; deck.style.transform=''; deck.style.filter='';
-        deck.querySelectorAll('.offer-card').forEach(function(c){ c.style.transform=''; c.style.transition=''; }); // hand the cards to the mobile takeover
+        head.style.transform='';
+        if(deck){ deck.style.opacity=''; deck.style.transform=''; deck.style.filter='';
+          deck.querySelectorAll('.offer-card').forEach(function(c){ c.style.transform=''; c.style.transition=''; }); } // hand the cards to the mobile takeover
         ghosts.forEach(function(g){ g.style.opacity=''; g.style.transform=''; });
       } else upd();
     });
@@ -1497,7 +1534,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       if(r.bottom < 0 || r.top > vh*1.3) return;
       var p = Math.min(Math.max((vh*0.82 - r.top) / (vh*0.5), 0), 1); // unfolds while the panel sits around mid-screen (clearly visible)
       var e = 1 - Math.pow(1-p, 3);
-      shell.style.marginLeft = shell.style.marginRight = (14 + (1-e)*10).toFixed(2)+'vw'; // folded 24vw → open 14vw (72vw), bigger visible travel
+      shell.style.marginLeft = shell.style.marginRight = (10 + (1-e)*10).toFixed(2)+'vw'; // folded 20vw → open 10vw (80vw), bigger visible travel
       shell.style.borderRadius = '28px'; // stays rounded like the routine panel
     }
     window.addEventListener('scroll', function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } }, {passive:true});
@@ -1665,6 +1702,25 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
         wrap.style.height = Math.ceil(648 * scale) + 'px';
       }
       fitBenefits();
+      fitPanelHeight();
+    }
+    /* scale the whole routine panel to the viewport height so the shelf + steps
+       + benefits are never cut off on shorter screens (desktop only) */
+    var panel = document.querySelector('#routine .wrap.wipe');
+    function fitPanelHeight(){
+      if(!panel) return;
+      if(window.matchMedia('(max-width:760px)').matches){
+        panel.style.transform='none'; panel.style.marginTop='0'; panel.style.marginBottom='0'; return;
+      }
+      panel.style.transform='none'; panel.style.marginTop='0'; panel.style.marginBottom='0';
+      var PH = panel.offsetHeight, vh = window.innerHeight;
+      var pf = Math.min(1, (vh - 20) / PH);
+      if(pf < 1){
+        panel.style.transform = 'scale('+pf.toFixed(4)+')';
+        var pmv = -(PH*(1-pf)/2);
+        panel.style.marginTop = pmv.toFixed(1)+'px';
+        panel.style.marginBottom = pmv.toFixed(1)+'px';
+      }
     }
     window.addEventListener('resize', fit);
     window.addEventListener('load', fit);
@@ -1682,15 +1738,50 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     var labels = { outer:'Outer Beauty', inner:'Inner Beauty', wellness:'Wellness Experiences' };
     var shot = document.getElementById('hubShot');
     // the collected screen fills in (brightens + sharpens) as cards gather
-    function setReveal(p){ if(!shot) return; shot.style.opacity = (0.32 + 0.68*p).toFixed(3); shot.style.filter = 'blur('+(3*(1-p)).toFixed(2)+'px) grayscale('+(0.4*(1-p)).toFixed(2)+')'; }
+    function setReveal(p){ if(!shot) return; shot.style.opacity = '1'; shot.style.filter = 'none'; } /* B안: 모이면서 밝아지는 연출 대신 항상 또렷하게(투명도 없음) */
     if(reduce){ setReveal(1); return; }
 
     var order=['outer','inner','wellness'], running=false;
     var hub = stage.querySelector('.hub');
     var CARD_W=214, CARD_H=140, SCALE=0.2;
-    // target = hub center, so cards land into the 1%oM window wherever it sits
-    function targetPos(){
-      var hr = hub.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    // Each pile flies into its OWN Venn circle inside the 1%oM window.
+    // Previously every card went to the hub centre, which overlaps Outer's
+    // circle — so Inner/Wellness looked like they landed in Outer.
+    // The hub iframe lays its 1440×1063 canvas out (floored scale .789) inside
+    // a fixed 1366×768 viewport; these are each portal's centre in THAT viewport
+    // (outer high-centre, inner lower-left, wellness lower-right). Used as a
+    // fallback when the iframe can't be read cross-document (file:// preview).
+    var FRAME_W=1366;
+    // target each circle's LABEL (the text), not the geometric circle centre
+    var portalFallback = { outer:[676,273], inner:[579,437], wellness:[772,435] };
+    // When same-origin (production http), read the real rendered label centres.
+    function portalLive(key){
+      try{
+        var doc = shot.contentDocument || (shot.contentWindow && shot.contentWindow.document);
+        if(!doc) return null;
+        var el = doc.querySelector('.portal--'+key+' .portal-label') || doc.querySelector('.portal--'+key);
+        if(!el) return null;
+        var r = el.getBoundingClientRect(); if(!r.width) return null;
+        return [r.left + r.width/2, r.top + r.height/2];
+      }catch(e){ return null; }
+    }
+    // Experiences was still landing too far left — bias its aim to the right
+    // (iframe-viewport px; +x = right). Tune the number here if needed.
+    var nudge = { wellness:[70,0] };
+    function targetPos(key){
+      var sr = stage.getBoundingClientRect();
+      var pt = portalLive(key) || portalFallback[key];
+      var nz = nudge[key]; if(pt && nz){ pt = [pt[0]+nz[0], pt[1]+nz[1]]; }
+      if(shot && pt){
+        var ir = shot.getBoundingClientRect(); // iframe element box (already scaled)
+        if(ir.width){
+          var s = ir.width / FRAME_W; // iframe-viewport px → screen px
+          var vx = ir.left + pt[0]*s, vy = ir.top + pt[1]*s;
+          return { x: vx - sr.left - CARD_W*SCALE/2, y: vy - sr.top - CARD_H*SCALE/2 };
+        }
+      }
+      // last resort: hub centre (iframe not measurable yet)
+      var hr = hub.getBoundingClientRect();
       var cx = hr.left - sr.left + hr.width/2, cy = hr.top - sr.top + hr.height/2;
       return { x: cx - CARD_W*SCALE/2, y: cy - CARD_H*SCALE/2 };
     }
@@ -1701,20 +1792,15 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     }
     function makeFlyer(key){
       var f = document.createElement('div'); f.className = 'flyer';
-      var paths = { outer:'outerbeauty.com', inner:'innerbeauty.co', wellness:'wellnessclub.studio' };
-      var sk = {
-        outer:'<div class="sk-hero"></div><div class="sk-grid"><span></span><span></span><span></span></div>',
-        inner:'<div class="sk-lines"><span></span><span></span></div><div class="sk-wide"></div>',
-        wellness:'<div class="sk-2x2"><span></span><span></span><span></span><span></span></div>'
-      };
-      f.innerHTML = '<div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="card-url">'+paths[key]+'</span></div>'+
-        '<div class="card-body"><span class="card-title">'+labels[key]+'</span>'+sk[key]+'</div>';
+      // same browser chrome as the display cards (no address), carrying each area's photo — the gathering reads unified
+      f.innerHTML = '<div class="card-bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>'+
+        '<div class="fly-shot" style="background-image:url('+imgs[key]+')"></div>';
       stage.appendChild(f); return f;
     }
     // one area at a time: a pile's cards rattle in ("드르륵"), then the next area
     var PER_CAT = 6, SHOT_GAP = 120, GROUP_GAP = 420, FLIGHT = 650;
     function shoot(key){
-      var to = targetPos(), from = pilePos(key);
+      var to = targetPos(key), from = pilePos(key);
       var f = makeFlyer(key);
       f.style.transition = 'none';
       f.style.transform = 'translate('+from.x+'px,'+from.y+'px) scale(1)';
@@ -1794,6 +1880,20 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       es.forEach(function(e){ if(e.isIntersecting && !started){ started = true; var cycle = fly(); setInterval(fly, cycle + 1200); } });
     }, {threshold:0.3});
     io.observe(stage);
+  })();
+
+  /* The routine & offer layouts are built once at load for the current
+     breakpoint (mobile vs desktop are different DOM, not just CSS). If the
+     viewport later crosses the 760px line — devtools preview, window resize,
+     tablet rotation — the mobile shelf/products would never get built (and the
+     desktop stage is CSS-hidden), leaving the Routine section blank. Reload on
+     that one transition so the right layout is rebuilt. */
+  (function(){
+    var mq = window.matchMedia('(max-width:760px)');
+    var was = mq.matches;
+    function onChange(){ if(mq.matches !== was){ was = mq.matches; window.location.reload(); } }
+    if(mq.addEventListener) mq.addEventListener('change', onChange);
+    else if(mq.addListener) mq.addListener(onChange);
   })();
 
   /* ================= ROUTINE motion ================= */
