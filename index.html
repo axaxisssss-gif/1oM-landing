@@ -1804,30 +1804,32 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
         return [r.left + r.width/2, r.top + r.height/2];
       }catch(e){ return null; }
     }
-    // Experiences was still landing too far left — bias its aim to the right
-    // (iframe-viewport px; +x = right). Tune the number here if needed.
-    var nudge = { wellness:[70,0] };
+    // getBoundingClientRect() is in screen px, but the flyers move in the stage's
+    // own (unscaled) px. The stage shrinks with the window, so convert back.
+    function stageScale(sr){ return stage.offsetWidth ? sr.width / stage.offsetWidth : 1; }
     function targetPos(key){
       var sr = stage.getBoundingClientRect();
       var pt = portalLive(key) || portalFallback[key];
-      var nz = nudge[key]; if(pt && nz){ pt = [pt[0]+nz[0], pt[1]+nz[1]]; }
       if(shot && pt){
         var ir = shot.getBoundingClientRect(); // iframe element box (already scaled)
         if(ir.width){
           var s = ir.width / FRAME_W; // iframe-viewport px → screen px
           var vx = ir.left + pt[0]*s, vy = ir.top + pt[1]*s;
-          return { x: vx - sr.left - CARD_W*SCALE/2, y: vy - sr.top - CARD_H*SCALE/2 };
+          var k = stageScale(sr);
+          return { x: (vx - sr.left)/k - CARD_W*SCALE/2, y: (vy - sr.top)/k - CARD_H*SCALE/2 };
         }
       }
       // last resort: hub centre (iframe not measurable yet)
       var hr = hub.getBoundingClientRect();
       var cx = hr.left - sr.left + hr.width/2, cy = hr.top - sr.top + hr.height/2;
-      return { x: cx - CARD_W*SCALE/2, y: cy - CARD_H*SCALE/2 };
+      var k2 = stageScale(sr);
+      return { x: cx/k2 - CARD_W*SCALE/2, y: cy/k2 - CARD_H*SCALE/2 };
     }
     function pilePos(key){
       var p = piles[key], top = p.querySelector('.card-front') || p.querySelector('.card');
       var pr = top.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      return { x: pr.left - sr.left, y: pr.top - sr.top };
+      var k = stageScale(sr);
+      return { x: (pr.left - sr.left)/k, y: (pr.top - sr.top)/k };
     }
     function makeFlyer(key){
       var f = document.createElement('div'); f.className = 'flyer';
