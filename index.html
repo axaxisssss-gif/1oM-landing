@@ -444,7 +444,7 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .m-flow{ position:relative; width:14px; height:52px; margin:0 auto; } /* mobile flow-layout arrow, same look */
 .m-routine{ display:none; } /* mobile-only block — hidden unless the phone media query turns it on */
 /* "Your 1%oM Routine" summary — under the benefits on PC, under the step card on phones */
-.my-routine{ min-width:0; margin:0; order:1; align-self:center; box-sizing:border-box; width:100%; max-width:934px; border:1px solid #34343680; border-radius:18px; padding:20px 6px 18px; }
+.my-routine{ min-width:0; margin:0; align-self:center; box-sizing:border-box; width:100%; max-width:934px; border:1px solid #34343680; border-radius:18px; padding:20px 6px 18px; }
 .my-routine legend{ display:flex; align-items:center; justify-content:center; gap:14px; margin:0 16px 16px; font-size:22px; font-weight:400; color:#f1e9dd; white-space:nowrap; }
 .my-routine ul{ display:grid; grid-template-columns:repeat(4,1fr); list-style:none; margin:0; padding:0; }
 .my-routine li{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; padding:0 2px; white-space:nowrap; }
@@ -454,7 +454,8 @@ header .nav-row{ padding-top:18px; padding-bottom:18px; } /* beats .wrap's horiz
 .my-routine small{ font-size:13px; color:#8f8f8f; }
 /* PC only: icon on the left, title + description stacked beside it */
 @media (min-width:761px){
-  #routine .my-routine{ border-color:var(--graphite); margin-top:-18px; padding-top:20px; padding-bottom:30px; } /* title sits on the top border line */
+  #routine .my-routine{ border-color:var(--graphite); margin-top:-60px; padding-top:20px; padding-bottom:30px; }
+  #routine .routine-benefits{ margin-top:-24px; border-top:none; padding-top:0; } /* cards sit below the routine box */ /* title sits on the top border line */
   .my-routine legend{ margin:0; padding:0 22px; }
   .my-routine li{ display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; column-gap:14px; row-gap:2px; text-align:left; }
   .my-routine li svg{ grid-row:1 / span 2; width:34px; height:34px; margin:0; }
