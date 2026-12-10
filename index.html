@@ -598,8 +598,10 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
 }
 .modal-overlay.open .modal{ transform:translateY(0) scale(1); }
 .modal-close{
-  position:absolute; top:22px; right:24px; width:30px; height:30px;
-  background:transparent; border:none; cursor:pointer; color:var(--smoke); font-size:22px; line-height:1;
+  /* 40px box, centred on the "1%oM" wordmark (not the tagline under it) */
+  position:absolute; top:31px; right:20px; width:40px; height:40px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent; border:none; cursor:pointer; color:var(--smoke); font-size:32px; line-height:1;
   transition:color .2s var(--ease);
 }
 .modal-close:hover{ color:var(--white); }
@@ -640,7 +642,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
 }
 .q-opt.dim{ opacity:.4; }
 .q-opt .lvl-badge{ font-size:13px; color:var(--smoke); margin-left:auto; }
-.q-levels{ display:none; padding:14px 2px 2px; }
+.q-levels{ display:none; padding:0 2px 2px; margin-top:-2px; }
 .q-levels.show{ display:block; animation:qIn .3s var(--ease); }
 .q-levels .lvl-q{ font-family:var(--font-serif); font-style:italic; font-weight:400; letter-spacing:.01em; font-size:14px; color:var(--smoke); margin:0 0 10px; }
 .q-levels-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
@@ -804,6 +806,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
   #routine .wrap.wipe{ width:100% !important; max-width:none !important; padding:0 22px !important;
     background:none !important; border:none !important; box-shadow:none !important; border-radius:0 !important; }
   .modal{ max-width:none; height:100%; max-height:100%; border-radius:0; border:none; padding:72px 24px 32px; }
+  .modal-close{ top:68px; right:12px; } /* same wordmark alignment with the taller mobile top padding */
   .modal-overlay{ padding:0; }
   /* tone down the radii across the board on phones */
   .offer-card{ border-radius:14px; }
@@ -1097,16 +1100,24 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
       <div class="q-prog-track"><div class="q-prog-fill" id="qProgFill" style="width:33.33%"></div></div>
     </div>
 
-    <!-- STEP 1 — Outer Beauty (multi) -->
+    <!-- STEP 1 — Outer Beauty: skin type (single) + level, level panel opens right under the picked type -->
     <div class="q-step active" data-step="1">
       <span class="label q-label">Outer Beauty</span>
-      <h2 class="q-h">What are your skincare goals?</h2>
-      <p class="q-sub">Select all that apply.</p>
-      <div class="q-options" data-multi data-key="outer">
-        <button class="q-opt" type="button" data-val="Hydration &amp; nourishment">Hydration &amp; nourishment</button>
-        <button class="q-opt" type="button" data-val="Calm &amp; balanced skin">Calm &amp; balanced skin</button>
-        <button class="q-opt" type="button" data-val="Clear &amp; healthy-looking skin">Clear &amp; healthy-looking skin</button>
-        <button class="q-opt" type="button" data-val="Glow &amp; healthy aging">Glow &amp; healthy aging</button>
+      <h2 class="q-h">What's your skin type?</h2>
+      <div class="q-options" id="qSkin">
+        <button class="q-opt" type="button" data-val="Dry" data-lvl-q="How dry does your skin feel?">Dry<span class="lvl-badge"></span></button>
+        <button class="q-opt" type="button" data-val="Oily" data-lvl-q="How oily does your skin get?">Oily<span class="lvl-badge"></span></button>
+        <button class="q-opt" type="button" data-val="Combination" data-lvl-q="How uneven does your skin feel?">Combination<span class="lvl-badge"></span></button>
+        <button class="q-opt" type="button" data-val="Sensitive" data-lvl-q="How sensitive is your skin?">Sensitive<span class="lvl-badge"></span></button>
+        <button class="q-opt" type="button" data-val="Acne-Prone" data-lvl-q="How often do you get breakouts?">Acne-Prone<span class="lvl-badge"></span></button>
+        <div class="q-levels" id="qLevels">
+          <p class="lvl-q" id="qLevelQ"></p>
+          <div class="q-levels-row">
+            <button class="lvl-btn" type="button" data-lvl="Mild"><span class="emo">🙂</span>Mild</button>
+            <button class="lvl-btn" type="button" data-lvl="Moderate"><span class="emo">😟</span>Moderate</button>
+            <button class="lvl-btn" type="button" data-lvl="Severe"><span class="emo">😣</span>Severe</button>
+          </div>
+        </div>
       </div>
       <div class="q-nav single">
         <button class="btn-cream" data-next disabled>Next</button>
@@ -2161,9 +2172,45 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     var progNum = document.getElementById('qProgNum');
     var progBox = document.getElementById('qProg');
     var current = 1;
-    var answers = { outer:[], inner:[], wellness:[], email:'', consent:false };
+    var answers = { skinType:'', skinLevel:'', inner:[], wellness:[], email:'', consent:false };
 
-    /* all three question steps are multi-select ("Select all that apply") */
+    /* step 1: pick one skin type -> its level question opens right below it.
+       Picking another type closes the old panel and resets the level; Next needs a level. */
+    (function(){
+      var box = document.getElementById('qSkin');
+      var panel = document.getElementById('qLevels');
+      var lvlQ = document.getElementById('qLevelQ');
+      var opts = box.querySelectorAll('.q-opt');
+      var lvls = panel.querySelectorAll('.lvl-btn');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          var val = opt.getAttribute('data-val');
+          if(answers.skinType === val) return;
+          answers.skinType = val; answers.skinLevel = '';
+          opts.forEach(function(o){
+            o.classList.toggle('selected', o===opt);
+            o.classList.toggle('dim', o!==opt);
+            o.querySelector('.lvl-badge').textContent = '';
+          });
+          lvls.forEach(function(l){ l.classList.remove('selected'); });
+          lvlQ.textContent = opt.getAttribute('data-lvl-q');
+          opt.insertAdjacentElement('afterend', panel);
+          panel.classList.remove('show'); void panel.offsetWidth; panel.classList.add('show');
+          updateNext();
+        });
+      });
+      lvls.forEach(function(l){
+        l.addEventListener('click', function(){
+          answers.skinLevel = l.getAttribute('data-lvl');
+          lvls.forEach(function(x){ x.classList.toggle('selected', x===l); });
+          var sel = box.querySelector('.q-opt.selected');
+          if(sel) sel.querySelector('.lvl-badge').textContent = answers.skinLevel;
+          updateNext();
+        });
+      });
+    })();
+
+    /* steps 2-3 are multi-select ("Select all that apply") */
     modal.querySelectorAll('[data-multi]').forEach(function(group){
       var key = group.getAttribute('data-key');
       if(!answers[key]) answers[key]=[];
@@ -2182,7 +2229,7 @@ footer{ padding:60px 0; border-top:1px solid var(--graphite); }
     function updateNext(){
       var el=currentStepEl(); if(!el) return;
       var nextBtn=el.querySelector('[data-next]');
-      if(current===1 && nextBtn) nextBtn.disabled = !answers.outer.length;
+      if(current===1 && nextBtn) nextBtn.disabled = !(answers.skinType && answers.skinLevel);
       if(current===2 && nextBtn) nextBtn.disabled = !answers.inner.length;
       if(current===3 && nextBtn) nextBtn.disabled = !answers.wellness.length;
       if(current===4){
